@@ -1,0 +1,5 @@
+time_ns: Time, Span, Counter and Clock as i64 nanoseconds, on top of time_now.
+
+  make check
+
+MIT, see LICENSE.
