@@ -5,6 +5,7 @@
 
 #![forbid(unsafe_code)]
 
+use std::fmt;
 use std::ops::{Add, AddAssign, Div, Mul, Neg, Sub, SubAssign};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -57,6 +58,44 @@ impl Time {
             None => None,
         }
     }
+}
+
+const NS_PER_SECOND: i64 = 1_000_000_000;
+const NS_PER_DAY: i64 = 86_400 * NS_PER_SECOND;
+
+impl fmt::Display for Time {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (year, month, day) = civil_from_days(self.0.div_euclid(NS_PER_DAY));
+        let ns = self.0.rem_euclid(NS_PER_DAY);
+        let second = ns / NS_PER_SECOND;
+        write!(
+            f,
+            "{year:04}-{month:02}-{day:02}T{:02}:{:02}:{:02}.{:09}Z",
+            second / 3600,
+            second / 60 % 60,
+            second % 60,
+            ns % NS_PER_SECOND
+        )
+    }
+}
+
+// Howard Hinnant's days_from_civil inverse: eras of 400 years, March-based years.
+fn civil_from_days(days: i64) -> (i64, i64, i64) {
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let day_of_era = z.rem_euclid(146_097);
+    let year_of_era =
+        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_from_march = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * month_from_march + 2) / 5 + 1;
+    let month = if month_from_march < 10 {
+        month_from_march + 3
+    } else {
+        month_from_march - 9
+    };
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    (year, month, day)
 }
 
 impl Span {
@@ -280,6 +319,14 @@ impl FixedClock {
                 ns.checked_add(s.0)
             })
             .expect("FixedClock advanced outside the i64 range");
+    }
+
+    pub fn advance_to(&self, t: Time) {
+        let previous = Time(self.0.fetch_max(t.0, Ordering::AcqRel));
+        assert!(
+            t >= previous,
+            "FixedClock moved back from {previous} to {t}"
+        );
     }
 }
 

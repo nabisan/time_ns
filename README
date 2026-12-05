@@ -1,5 +1,7 @@
 time_ns: Time, Span, Counter and Clock as i64 nanoseconds, on top of time_now.
 
+Architectures: x86_64, arm64.
+
   make check
 
 MIT, see LICENSE.

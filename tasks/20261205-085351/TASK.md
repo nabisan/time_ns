@@ -1,6 +1,6 @@
 # `FixedClock::advance_to` refuses to go back
 
-- STATUS: OPEN
+- STATUS: CLOSED
 - PRIORITY: 100
 - TAGS: release
 

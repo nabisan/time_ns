@@ -48,6 +48,24 @@ fn fixed_clock_cannot_advance_past_max() {
 }
 
 #[test]
+fn fixed_clock_advances_to_a_later_or_equal_time() {
+    let clock = FixedClock::new(Time::from_unix_ns(10));
+    clock.advance_to(Time::from_unix_ns(10));
+    assert_eq!(clock.now(), Time::from_unix_ns(10));
+    clock.advance_to(Time::from_unix_ns(25));
+    assert_eq!(clock.now(), Time::from_unix_ns(25));
+}
+
+#[test]
+#[should_panic(
+    expected = "FixedClock moved back from 1970-01-01T00:00:00.000000025Z to 1970-01-01T00:00:00.000000024Z"
+)]
+fn fixed_clock_refuses_to_advance_back() {
+    let clock = FixedClock::new(Time::from_unix_ns(25));
+    clock.advance_to(Time::from_unix_ns(24));
+}
+
+#[test]
 fn a_shared_fixed_clock_is_seen_by_every_holder() {
     let clock = Arc::new(FixedClock::new(Time::EPOCH));
     let holder = Arc::clone(&clock);
