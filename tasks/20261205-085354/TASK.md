@@ -1,11 +1,7 @@
-# Programs using `time_ns` ban `SystemTime::now`
+# Ban `SystemTime::now` in programs using `time_ns`
 
 - STATUS: OPEN
-- PRIORITY: 70
-- TAGS: adoption
-
-One stray read of the real clock and a replay stops being
-deterministic. In the program's `clippy.toml`:
+- PRIORITY: 90
 
 ```toml
 disallowed-methods = [
@@ -13,5 +9,3 @@ disallowed-methods = [
   { path = "std::time::Instant::now", reason = "use time_ns::Counter" },
 ]
 ```
-
-Belongs in each program, not in this crate.
