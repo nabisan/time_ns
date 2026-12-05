@@ -1,7 +1,8 @@
 check:
 	cargo fmt --check
 	cargo clippy --all-targets -- -D warnings
-	cargo test
-	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
+	cargo clippy --all-targets --all-features -- -D warnings
+	cargo test --all-features
+	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 
 .PHONY: check
