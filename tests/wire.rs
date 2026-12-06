@@ -1,6 +1,6 @@
 #![cfg(feature = "bin_prot")]
 
-use bin_prot::{BinIo, ReadError, from_slice, to_vec};
+use bin_prot::{BinIo, ReadError, digest, from_slice, to_vec};
 use time_ns::{Span, Time};
 
 #[derive(BinIo, Debug, PartialEq)]
@@ -41,4 +41,11 @@ fn composes_in_derived_types() {
     assert_eq!(bytes.len(), 9 + 3);
     assert_eq!(from_slice::<Tick>(&bytes), Ok(tick));
     assert_eq!(from_slice::<Time>(&bytes[..4]), Err(ReadError::Short));
+}
+
+#[test]
+fn digests_like_time_ns() {
+    let int63 = "2b528f4b22f08e28876ffe0239315ac2";
+    assert_eq!(digest::<Time>().to_string(), int63);
+    assert_eq!(digest::<Span>().to_string(), int63);
 }
