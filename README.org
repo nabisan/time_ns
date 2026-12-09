@@ -1,6 +1,6 @@
 #+OPTIONS: ^:nil
 
-time_ns: Time, Span, Counter and Clock as i64 nanoseconds, on top of time_now.
+time_ns: Time, Span, Counter and Clock as i64 nanoseconds.
 
 Architectures: x86_64, arm64.
 
